@@ -1,5 +1,5 @@
 name: FWS Restplatzbörse Monitor
-version: '0.1.5'
+version: '0.1.6'
 slug: bms_gruppenfuehrer
 description: Überwacht die BMS Restplatzbörse per Browserexport
 arch: [amd64, aarch64]

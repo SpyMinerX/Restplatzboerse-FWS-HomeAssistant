@@ -30,8 +30,15 @@ def download():
                     time.sleep(5*attempt)
                     page.close()
                     page=browser.new_page(accept_downloads=True)
+            try: page.wait_for_load_state('networkidle',timeout=15000)
+            except PlaywrightError: pass
             button=page.get_by_text('Export',exact=True)
             if not button.count(): button=page.locator('input[value="Export"], [title="Export"], [aria-label="Export"]')
+            if not button.count():
+                if page.get_by_text('Keine Lehrgangstermine gefunden').count():
+                    logging.info('Keine Lehrgangstermine in der Restplatzbörse')
+                    return None,None
+                raise RuntimeError('Export-Button nicht gefunden, Seitentitel: '+page.title())
             with page.expect_download(timeout=90000) as event:
                 button.first.click(timeout=30000)
             d=event.value
@@ -167,8 +174,10 @@ def main():
     while True:
         try:
             data,name=download()
-            logging.info('Export %s: %d Bytes',name,len(data))
-            found=matches(rows(data,name),courses,mode)
+            if data is None: found={}
+            else:
+                logging.info('Export %s: %d Bytes',name,len(data))
+                found=matches(rows(data,name),courses,mode)
             state['delivered']={key:state['delivered'].get(key,[]) for key in found}
             state['seen']=found
             state['failures']=0

@@ -1,3 +1,8 @@
+# 0.1.6
+
+- Treat an empty Restplatzbörse ("Keine Lehrgangstermine gefunden", no Export button) as "no free courses" instead of a failure.
+- Wait for the page to finish loading before looking for the Export button; clearer error if the button is missing for another reason.
+
 # 0.1.5
 
 - Optional encrypted SMTP email with multiple recipients and independent push toggle.
